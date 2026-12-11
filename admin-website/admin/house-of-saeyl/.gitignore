@@ -16,3 +16,7 @@ data.db-*
 .cursor/
 .vscode/
 .mcp.json
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/

@@ -1,0 +1,7 @@
+{
+  "name": "houseofsaeyl-customer",
+  "main": "./worker.js",
+  "compatibility_date": "2026-12-11",
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "services": [{ "binding": "BACKEND", "service": "houseofsaeyl-backend" }]
+}

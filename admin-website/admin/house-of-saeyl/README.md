@@ -1,6 +1,6 @@
 # EmDash Starter Template
 
-A general-purpose starting point for building sites with [EmDash](https://github.com/emdash-cms/emdash). Runs on any Node.js server with SQLite and local file storage. Includes posts, pages, categories, and tags with minimal styling -- designed as a base you can build on rather than a finished theme.
+A general-purpose starting point for building sites with [EmDash](https://github.com/emdash-cms/emdash). Runs on Cloudflare Workers with D1 for content and R2 for media. Includes posts, pages, categories, and tags with minimal styling -- designed as a base you can build on rather than a finished theme.
 
 ## What's Included
 
@@ -23,27 +23,20 @@ A general-purpose starting point for building sites with [EmDash](https://github
 
 ## Infrastructure
 
-- **Runtime:** Node.js
-- **Database:** SQLite (local file)
-- **Storage:** Local filesystem
-- **Framework:** Astro with `@astrojs/node`
+- **Runtime:** Cloudflare Workers
+- **Database:** Cloudflare D1
+- **Storage:** Cloudflare R2
+- **Framework:** Astro with `@astrojs/cloudflare`
 
 ## Getting Started
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
 Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs database migrations and applies the starter seed during setup. The site is available at http://localhost:4321.
 
-## Want Cloudflare Instead?
+## Deployment
 
-See the [Cloudflare variant](../starter-cloudflare) for a version that deploys to Cloudflare Workers with D1 and R2.
-
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/emdash-cms/templates/tree/main/starter-cloudflare)
-
-## See Also
-
-- [All templates](../)
-- [EmDash documentation](https://docs.emdashcms.com/)
+See the [House of Saeyl deployment guide](../../../DEPLOYMENT.md) for the three Worker configurations and runtime settings. For local product administration, put the settings from `.dev.vars.example` in a local `.dev.vars` file. The storefront and product dashboard use Worker service bindings to reach this backend.

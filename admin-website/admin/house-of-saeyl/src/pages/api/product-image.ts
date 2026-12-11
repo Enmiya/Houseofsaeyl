@@ -1,53 +1,41 @@
 import type { APIRoute } from "astro";
-import fs from "node:fs/promises";
-import path from "node:path";
+import { getDb } from "emdash/runtime";
+import { isProductImage } from "../../lib/catalogue";
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ url, locals }) => {
+  const key = url.searchParams.get("key");
+  const id = url.searchParams.get("id");
+  const lookup = key && /^(?:[\w-]+\/)*[\w.-]+$/.test(key) && key !== "." && key !== ".."
+    ? { field: "storage_key" as const, value: key }
+    : id && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(id)
+      ? { field: "id" as const, value: id }
+      : null;
+  if (!lookup) {
+    return new Response(null, { status: 404 });
+  }
+
   try {
-    const url = new URL(request.url);
-    const storageKey = url.searchParams.get("key");
-
-    if (!storageKey) {
-      return new Response("Missing image key", {
-        status: 400,
-      });
+    const db = await getDb();
+    const media = await db.selectFrom("media").select(["mime_type", "storage_key"])
+      .where(lookup.field, "=", lookup.value).where("status", "=", "ready").executeTakeFirst();
+    if (!media || !isProductImage(media.mime_type) || !locals.emdash?.storage) {
+      return new Response(null, { status: 404 });
     }
-
-    // Prevent path traversal
-    const safeKey = path.basename(storageKey);
-
-    // EmDash local uploads directory
-    const imagePath = path.join(
-      process.cwd(),
-      "uploads",
-      safeKey
-    );
-
-    const imageBuffer = await fs.readFile(imagePath);
-
-    const extension = path.extname(safeKey).toLowerCase();
-
-    const contentType =
-      extension === ".jpg" || extension === ".jpeg"
-        ? "image/jpeg"
-        : extension === ".webp"
-        ? "image/webp"
-        : extension === ".gif"
-        ? "image/gif"
-        : "image/png";
-
-    return new Response(imageBuffer, {
-      status: 200,
+    const storageKey = media.storage_key;
+    if (/^(?:backups|transfers)\//i.test(storageKey)) {
+      return new Response(null, { status: 404 });
+    }
+    const file = await locals.emdash.storage.download(storageKey);
+    return new Response(file.body, {
       headers: {
-        "Content-Type": contentType,
+        "Content-Type": media.mime_type,
+        "Content-Length": String(file.size),
         "Cache-Control": "public, max-age=3600",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (error) {
-    console.error("Product image proxy error:", error);
-
-    return new Response("Image not found", {
-      status: 404,
-    });
+    console.error("Product image could not be read", error);
+    return new Response(null, { status: 404 });
   }
 };

@@ -1,60 +1,25 @@
-import node from "@astrojs/node";
+import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
+import { d1, r2 } from "@emdash-cms/cloudflare";
 import { defineConfig } from "astro/config";
-import emdash, { local } from "emdash/astro";
-import { sqlite } from "emdash/db";
+import emdash from "emdash/astro";
 
 export default defineConfig({
   output: "server",
-
-  adapter: node({
-    mode: "standalone",
-  }),
-
+  adapter: cloudflare({ imageService: "passthrough" }),
   image: {
     layout: "constrained",
     responsiveStyles: true,
   },
-
   integrations: [
     react(),
-
     emdash({
-      database: sqlite({ url: "file:./data.db" }),
-
-      storage: local({
-        directory: "./uploads",
-        baseUrl: "/_emdash/api/media/file",
-      }),
+      database: d1({ binding: "DB" }),
+      storage: r2({ binding: "MEDIA" }),
+      imagePlaceholders: false,
     }),
   ],
-
-  security: {
-  allowedDomains: [
-    {
-      protocol: "http",
-      hostname: "127.0.0.1",
-      port: "5501",
-    },
-    {
-      protocol: "http",
-      hostname: "localhost",
-      port: "5501",
-    },
-    {
-      protocol: "http",
-      hostname: "127.0.0.1",
-      port: "5500",
-    },
-    {
-      protocol: "http",
-      hostname: "localhost",
-      port: "5500",
-    },
-  ],
-},
-
-  devToolbar: {
-    enabled: false,
-  },
+  // Product mutations use an explicit Supabase bearer token. Keep Astro's
+  // origin check enabled by forwarding same-origin URLs to the backend.
+  devToolbar: { enabled: false },
 });

@@ -64,6 +64,30 @@
 					"searchable": true
 				}
 			]
+		},
+		{
+			"slug": "products",
+			"label": "Products",
+			"labelSingular": "Product",
+			"titleField": "product_name",
+			"fields": [
+				{
+					"slug": "product_name",
+					"label": "Product Name",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "product_image",
+					"label": "Product Image",
+					"type": "image"
+				},
+				{
+					"slug": "product_description",
+					"label": "Product Description",
+					"type": "text"
+				}
+			]
 		}
 	],
 	"taxonomies": [

@@ -68,7 +68,7 @@ document.querySelectorAll(".reveal").forEach((element) => {
 // DYNAMIC PRODUCTS
 // ===============================
 
-const PRODUCT_API = "http://localhost:4321/api/products";
+const PRODUCT_API = "/api/products";
 
 const productImage = document.getElementById("productImage");
 const productName = document.getElementById("productName");
@@ -148,33 +148,24 @@ function getProductImageUrl(product) {
   // Use the image proxy instead of direct EmDash media URL
   if (storageKey) {
     const proxyUrl =
-      `http://localhost:4321/api/product-image?key=${encodeURIComponent(storageKey)}`;
+      `/api/product-image?key=${encodeURIComponent(storageKey)}`;
 
     console.log("Product image proxy URL:", proxyUrl);
 
     return proxyUrl;
   }
 
-  // Fallback for external image URLs
-  const imageUrl = media?.url;
-
-  if (imageUrl) {
-    if (
-      imageUrl.startsWith("http://") ||
-      imageUrl.startsWith("https://")
-    ) {
-      return imageUrl;
+  const imageUrl = media?.src || media?.url;
+  if (typeof imageUrl === "string") {
+    const mediaPath = "/_emdash/api/media/file/";
+    if (imageUrl.startsWith(mediaPath)) {
+      return `/api/product-image?key=${encodeURIComponent(imageUrl.slice(mediaPath.length))}`;
     }
-
-    return `http://localhost:4321${imageUrl}`;
+    if (/^https?:\/\//.test(imageUrl)) return imageUrl;
   }
-
-  console.error(
-    "Product image URL not found:",
-    product.product_name,
-    product
-  );
-
+  if (media?.id && (!media.provider || media.provider === "local")) {
+    return `/api/product-image?id=${encodeURIComponent(media.id)}`;
+  }
   return null;
 } 
 // ===============================

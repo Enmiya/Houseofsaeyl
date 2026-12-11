@@ -55,13 +55,6 @@ const formMessage = document.getElementById("formMessage");
 
 
 /* =========================
-   API CONFIGURATION
-========================= */
-
-const API_BASE_URL = "http://localhost:4321";
-
-
-/* =========================
    SUPABASE
 ========================= */
 
@@ -370,7 +363,7 @@ async function loadProducts() {
 
   try {
     const response = await fetch(
-      `${API_BASE_URL}/api/products`,
+      `/api/products`,
       {
         method: "GET",
 
@@ -468,25 +461,22 @@ function getProductImage(product) {
 
   // Use our local image proxy instead of direct EmDash media URL
   if (storageKey) {
-    return `${API_BASE_URL}/api/product-image?key=${encodeURIComponent(
+    return `/api/product-image?key=${encodeURIComponent(
       storageKey
     )}`;
   }
 
-  // Fallback to media URL
-  const imageUrl = media?.url;
-
-  if (imageUrl) {
-    if (
-      imageUrl.startsWith("http://") ||
-      imageUrl.startsWith("https://")
-    ) {
-      return imageUrl;
+  const imageUrl = media?.src || media?.url;
+  if (typeof imageUrl === "string") {
+    const mediaPath = "/_emdash/api/media/file/";
+    if (imageUrl.startsWith(mediaPath)) {
+      return `/api/product-image?key=${encodeURIComponent(imageUrl.slice(mediaPath.length))}`;
     }
-
-    return `${API_BASE_URL}${imageUrl}`;
+    if (/^https?:\/\//.test(imageUrl)) return imageUrl;
   }
-
+  if (media?.id && (!media.provider || media.provider === "local")) {
+    return `/api/product-image?id=${encodeURIComponent(media.id)}`;
+  }
   return "";
 }
 
@@ -926,7 +916,7 @@ productForm.addEventListener("submit", async (event) => {
 
 
       const response = await fetch(
-        `${API_BASE_URL}/api/products/create`,
+        `/api/products/create`,
         {
           method: "POST",
 
@@ -965,77 +955,29 @@ productForm.addEventListener("submit", async (event) => {
     }
 
 
-    /* =========================
-   UPDATE EXISTING PRODUCT
-========================= */
-
-const formData = new FormData();
-
-formData.append("product_name", name);
-
-formData.append(
-  "product_description",
-  description
-);
-
-// Add new image only if user selected one
-if (productImageInput.files[0]) {
-  formData.append(
-    "product_image",
-    productImageInput.files[0]
-  );
-}
-
-const response = await fetch(
-  `${API_BASE_URL}/api/products/${encodeURIComponent(editingProductId)}`,
-  {
-    method: "PUT",
-
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
-
-    body: formData
-  }
-);
-
-const updateResult = await response.json();
-
-if (!response.ok || !updateResult.success) {
-  throw new Error(
-    updateResult.message || "Failed to update product."
-  );
-}
-
-formMessage.textContent =
-  "Product updated successfully.";
-
-await loadProducts();
-
-setTimeout(() => {
-  showProducts();
-}, 700);
-
-    const result = await response.json();
-
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Failed to update product."
-      );
+    const formData = new FormData();
+    formData.append("product_name", name);
+    formData.append("product_description", description);
+    if (productImageInput.files[0]) {
+      formData.append("product_image", productImageInput.files[0]);
     }
 
+    const response = await fetch(
+      `/api/products/${encodeURIComponent(editingProductId)}`,
+      {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      }
+    );
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to update product.");
+    }
 
-    formMessage.textContent =
-      "Product updated successfully.";
-
-
+    formMessage.textContent = "Product updated successfully.";
     await loadProducts();
-
-
-    setTimeout(() => {
-      showProducts();
-    }, 700);
+    setTimeout(showProducts, 700);
 
 
   } catch (error) {
@@ -1086,7 +1028,7 @@ async function deleteProduct(product) {
 
 
     const response = await fetch(
-      `${API_BASE_URL}/api/products/${encodeURIComponent(product.id)}`,
+      `/api/products/${encodeURIComponent(product.id)}`,
       {
         method: "DELETE",
 

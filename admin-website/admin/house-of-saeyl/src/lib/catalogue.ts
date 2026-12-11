@@ -59,7 +59,7 @@ export async function requireAdmin(request: Request) {
 
   const response = await fetch(new URL("/auth/v1/user", SUPABASE_URL), {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: authorization },
-    redirect: "error",
+    redirect: "manual",
   });
   if (response.status === 401 || response.status === 403) {
     throw new CatalogueError(401, "Your session has expired. Sign in again.");

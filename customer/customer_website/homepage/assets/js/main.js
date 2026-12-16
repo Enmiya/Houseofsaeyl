@@ -167,12 +167,12 @@ function getProductImageUrl(product) {
     return `/api/product-image?id=${encodeURIComponent(media.id)}`;
   }
   return null;
-} 
+}
 // ===============================
 // DISPLAY PRODUCT
 // ===============================
 function createWhatsAppLink(productName) {
-  const phoneNumber = "918838612389"; 
+  const phoneNumber = "919043883893";
   const message = `Hi, I'm interested in ${productName}`;
 
   return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
@@ -436,3 +436,42 @@ async function loadProducts() {
 // ===============================
 
 loadProducts();
+// Keep the supplied film quiet and give visitors control of its motion.
+const heroVideo = document.getElementById("heroVideo");
+const heroVideoToggle = document.getElementById("heroVideoToggle");
+if (heroVideo && heroVideoToggle) {
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const syncVideoButton = () => {heroVideoToggle.textContent = heroVideo.paused ? "Play video" : "Pause video";heroVideoToggle.setAttribute("aria-label",heroVideo.paused ? "Play hero video" : "Pause hero video");};
+  heroVideo.muted = true;
+  if (matchMedia("(max-width: 800px)").matches) heroVideo.poster = "assets/images/editorial/coloured-mobile.jpg";
+  heroVideoToggle.addEventListener("click",()=>{if(heroVideo.paused)heroVideo.play().catch(syncVideoButton);else heroVideo.pause();});
+  heroVideo.addEventListener("play",syncVideoButton);
+  heroVideo.addEventListener("pause",syncVideoButton);
+  const respectMotion = () => {if(reduceMotion.matches){heroVideo.autoplay=false;heroVideo.pause();}};
+  reduceMotion.addEventListener("change",respectMotion);
+  respectMotion();
+}
+
+// Music begins only after an explicit press; it never follows video autoplay.
+const heroMusic = document.getElementById("heroMusic");
+const heroMusicToggle = document.getElementById("heroMusicToggle");
+if (heroMusic && heroMusicToggle) {
+  heroMusic.autoplay = false;
+  heroMusic.pause();
+  heroMusic.volume = 0.35;
+  const syncMusic = () => {
+    const playing = !heroMusic.paused;
+    heroMusicToggle.textContent = playing ? "Music on ♪" : "Music off ♪";
+    heroMusicToggle.setAttribute("aria-label", playing ? "Pause background music" : "Play background music");
+    heroMusicToggle.setAttribute("aria-pressed", String(playing));
+  };
+  heroMusicToggle.addEventListener("click", async () => {
+    if (!heroMusic.paused) { heroMusic.pause(); return; }
+    try { await heroMusic.play(); }
+    catch { syncMusic(); heroMusicToggle.textContent = "Retry music ♪"; }
+  });
+  syncMusic();
+  heroMusic.addEventListener("play",syncMusic);
+  heroMusic.addEventListener("pause",syncMusic);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)heroMusic.pause();});
+}

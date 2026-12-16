@@ -1,5 +1,7 @@
 # Keep discarded design explorations out of the production asset upload.
-assets/fonts/
+assets/fonts/display.woff2
+assets/fonts/body.woff2
+assets/fonts/body-medium.woff2
 assets/video/heritage-showreel.mp4
 assets/video/kurunthokai-carry.mp4
 assets/images/editorial/hero.jpg

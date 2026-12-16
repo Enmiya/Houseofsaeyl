@@ -1,7 +1,10 @@
 {
   "name": "houseofsaeyl-customer",
+  "account_id": "9af4948696daeb3b4eea0b844e7e1ba2",
   "main": "./worker.js",
   "compatibility_date": "2026-12-11",
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "services": [{ "binding": "BACKEND", "service": "houseofsaeyl-backend" }]
 }

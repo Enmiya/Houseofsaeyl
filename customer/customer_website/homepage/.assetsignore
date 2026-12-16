@@ -1,5 +1,17 @@
+# Keep discarded design explorations out of the production asset upload.
+assets/fonts/
+assets/video/heritage-showreel.mp4
+assets/video/kurunthokai-carry.mp4
+assets/images/editorial/hero.jpg
+assets/images/editorial/product.jpg
+assets/images/editorial/detail.jpg
+assets/images/editorial/kurunthokai-carry.jpg
+assets/images/editorial/kurunthokai-garden.jpg
+assets/images/editorial/painting-detail.jpg
+# Exclude build internals and source-only configuration.
+.wrangler/
+.git/
 .DS_Store
-README.md
 worker.js
 wrangler.jsonc
-.wrangler/
+README.md

@@ -122,9 +122,10 @@ document.querySelectorAll('.film-gallery').forEach(figure=>{
  const film=figure.querySelector('video');
  const button=figure.querySelector('.model-video-toggle');
  if(!film||!button)return;
- const sync=()=>{button.textContent=film.paused?'Play model video ▷':'Pause model video Ⅱ';};
+ const label=button.querySelector('.video-label');
+ const sync=()=>{button.classList.toggle('is-playing',!film.paused);if(label)label.textContent=film.paused?'Play model video':'Pause model video';};
  button.addEventListener('click',async()=>{
-   if(film.paused){try{await film.play();}catch{button.textContent='Retry model video ▷';}}
+   if(film.paused){try{await film.play();}catch{if(label)label.textContent='Retry model video';}}
    else film.pause();
  });
  film.addEventListener('play',sync);film.addEventListener('pause',sync);
